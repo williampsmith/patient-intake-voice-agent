@@ -1,0 +1,20 @@
+{
+    "Dr. Smith": [
+        {"time": "09:00", "days": ["Monday", "Wednesday", "Friday"]},
+        {"time": "10:00", "days": ["Monday", "Wednesday", "Friday"]},
+        {"time": "14:00", "days": ["Tuesday", "Thursday"]},
+        {"time": "15:00", "days": ["Tuesday", "Thursday"]}
+    ],
+    "Dr. Johnson": [
+        {"time": "08:00", "days": ["Monday", "Tuesday", "Wednesday"]},
+        {"time": "09:00", "days": ["Monday", "Tuesday", "Wednesday"]},
+        {"time": "13:00", "days": ["Thursday", "Friday"]},
+        {"time": "14:00", "days": ["Thursday", "Friday"]}
+    ],
+    "Dr. Patel": [
+        {"time": "10:00", "days": ["Monday", "Wednesday"]},
+        {"time": "11:00", "days": ["Monday", "Wednesday"]},
+        {"time": "09:00", "days": ["Tuesday", "Thursday", "Friday"]},
+        {"time": "10:00", "days": ["Tuesday", "Thursday", "Friday"]}
+    ]
+}

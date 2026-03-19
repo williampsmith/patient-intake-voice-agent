@@ -1,0 +1,37 @@
+[
+    {
+        "provider_name": "Blue Cross",
+        "accepted": true,
+        "plan_type": "PPO",
+        "copay_estimate": 40,
+        "notes": "In-network. Pre-authorization required for surgery."
+    },
+    {
+        "provider_name": "Aetna",
+        "accepted": true,
+        "plan_type": "HMO",
+        "copay_estimate": 30,
+        "notes": "In-network. Referral required from PCP."
+    },
+    {
+        "provider_name": "United Healthcare",
+        "accepted": true,
+        "plan_type": "PPO",
+        "copay_estimate": 50,
+        "notes": "In-network. No referral needed for specialist visits."
+    },
+    {
+        "provider_name": "Cigna",
+        "accepted": true,
+        "plan_type": "EPO",
+        "copay_estimate": 35,
+        "notes": "In-network. Pre-authorization required for imaging."
+    },
+    {
+        "provider_name": "Medicare",
+        "accepted": true,
+        "plan_type": "Medicare",
+        "copay_estimate": 20,
+        "notes": "Accepted. Part B covers specialist visits."
+    }
+]
