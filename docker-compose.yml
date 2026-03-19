@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: intake
+      POSTGRES_PASSWORD: intake
+      POSTGRES_DB: patient_intake
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./api/db/migrations:/docker-entrypoint-initdb.d
+
+  chroma:
+    image: chromadb/chroma:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - chromadata:/chroma/chroma
+
+  mock-ehr:
+    build: ./mock-ehr
+    ports:
+      - "8001:8001"
+    environment:
+      - PORT=8001
+
+  api:
+    build: ./api
+    ports:
+      - "8002:8002"
+    env_file: .env
+    depends_on:
+      - postgres
+      - chroma
+
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8002
+
+volumes:
+  pgdata:
+  chromadata:

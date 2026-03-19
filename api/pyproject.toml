@@ -1,0 +1,14 @@
+[project]
+name = "patient-intake-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "asyncpg",
+    "pydantic>=2.0",
+    "python-dotenv",
+    "python-multipart",
+    "chromadb",
+    "openai",
+]
