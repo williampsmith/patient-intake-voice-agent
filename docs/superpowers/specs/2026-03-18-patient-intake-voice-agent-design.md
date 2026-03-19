@@ -70,9 +70,9 @@ This is a **prototype** to validate the concept. It uses synthetic data, defers 
 
 The greeting leads with patient benefit, not AI disclosure:
 
-> "Hi, thank you for calling Springfield Spine Institute! I can help you get scheduled right away — most patients are booked in under 3 minutes, no hold times. I can also check your insurance coverage while we talk. And if at any point you'd prefer to speak with someone on our team, just let me know and I'll connect you right away. This call is recorded for quality purposes. What brings you in today?"
+> "Hi, thank you for calling Springfield Spine Institute! I'm an AI assistant and I can help you get scheduled right away — most patients are booked in under 3 minutes, no hold times. I can also check your insurance coverage while we talk. And if at any point you'd prefer to speak with someone on our team, just let me know and I'll connect you right away. This call is recorded for quality purposes. What brings you in today?"
 
-**Design rationale:** Leading with value (speed, no hold times, real-time insurance check) before mentioning the safety net (human available anytime) reduces immediate opt-out. The recording disclosure is included but not the opening line. The "ask for a human anytime" assurance paradoxically reduces transfer requests — patients feel less trapped.
+**Design rationale:** The AI disclosure is present but embedded naturally after the warm greeting, not leading the conversation. Leading with value (speed, no hold times, real-time insurance check) before mentioning the safety net (human available anytime) reduces immediate opt-out. The "ask for a human anytime" assurance paradoxically reduces transfer requests — patients feel less trapped.
 
 ### Phase 2: Patient Identification
 
@@ -147,8 +147,10 @@ The greeting leads with patient benefit, not AI disclosure:
 **transcripts**
 - `id` (uuid, PK), `call_id` (FK → calls), `role` (agent | patient), `content`, `timestamp`
 
-**call_metrics**
-- `id` (uuid, PK), `call_id` (FK → calls), `stt_latency_ms`, `llm_latency_ms`, `tts_latency_ms`, `total_latency_ms`, `llm_tokens_used`, `tool_calls_made`, `estimated_cost_cents`
+**turn_metrics**
+- `id` (uuid, PK), `call_id` (FK → calls), `transcript_id` (FK → transcripts), `stt_latency_ms`, `llm_latency_ms`, `tts_latency_ms`, `total_latency_ms`, `llm_tokens_used`, `tool_calls_made`, `estimated_cost_cents`
+
+Per-turn granularity enables both the transcript viewer's latency annotations and aggregated per-call metrics on the overview dashboard.
 
 **knowledge_documents**
 - `id` (uuid, PK), `filename`, `doc_type` (policy | faq | provider_info | procedure), `content_hash`, `chunk_count`, `indexed_at`
@@ -166,7 +168,7 @@ Eight tools available to Claude during conversation:
 | `book_appointment` | EHR Mock | patient_id, slot_id, visit_type, notes | { confirmation_number, provider, datetime, location } | Patient confirms a slot |
 | `send_confirmation` | Messaging | patient_id, channel (sms/email), appointment_details | { sent, channel } | After booking |
 | `transfer_to_human` | Telephony | reason, conversation_summary, data_collected_so_far | { transfer_initiated } | Patient requests or agent detects need |
-| `save_intake_progress` | Internal | call_id, fields_collected (jsonb) | { saved } | Periodically — survives dropped calls |
+| `save_intake_progress` | Internal | call_id, fields_collected (jsonb) | { saved } | After each completed phase — survives dropped calls |
 
 ## Monitoring Dashboard
 
@@ -269,6 +271,7 @@ patient-intake/
 - livekit-plugins-anthropic — Claude LLM plugin
 - livekit-plugins-cartesia — TTS plugin
 - chromadb — vector search client
+- openai — for text-embedding-3-small embeddings (used by Chroma)
 - langfuse — LLM observability
 - asyncpg — PostgreSQL async driver
 
