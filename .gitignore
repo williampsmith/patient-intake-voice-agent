@@ -1,3 +1,35 @@
+# Superpowers brainstorming
 .superpowers/
+
+# Python
 .venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Node
 node_modules/
+.next/
+dashboard/.next/
+
+# Environment
+.env
+.env.local
+agent/.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+pgdata/
+chromadata/
