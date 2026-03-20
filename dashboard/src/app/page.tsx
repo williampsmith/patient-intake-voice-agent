@@ -1,65 +1,79 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import { MetricCard } from "../components/MetricCard";
+import { CallList } from "../components/CallList";
+import { LatencyChart } from "../components/LatencyChart";
+import { api, type CallSummary, type CallMetrics } from "../lib/api";
+
+export default function OverviewPage() {
+  const [metrics, setMetrics] = useState<CallMetrics | null>(null);
+  const [calls, setCalls] = useState<CallSummary[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.getCallMetrics().then(setMetrics).catch(() => setError("API unavailable"));
+    api.getCalls().then((c) => setCalls(c.slice(0, 10))).catch(() => {});
+  }, []);
+
+  if (error) {
+    return (
+      <div className="text-center py-20 text-slate-500">
+        <p className="text-lg font-medium">Dashboard</p>
+        <p className="text-sm mt-2">Connect the API at localhost:8002 to see live data.</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div>
+      <h1 className="text-2xl font-bold mb-6">Overview</h1>
+
+      <div className="grid grid-cols-4 gap-4 mb-8">
+        <MetricCard
+          title="Total Calls"
+          value={metrics?.total_calls?.toString() ?? "-"}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+        <MetricCard
+          title="Completion Rate"
+          value={metrics ? `${Math.round(metrics.completion_rate * 100)}%` : "-"}
+          subtitle="Fully booked appointments"
+        />
+        <MetricCard
+          title="Avg Duration"
+          value={
+            metrics?.avg_duration_seconds
+              ? `${Math.floor(metrics.avg_duration_seconds / 60)}:${Math.round(metrics.avg_duration_seconds % 60).toString().padStart(2, "0")}`
+              : "-"
+          }
+        />
+        <MetricCard
+          title="Transfer Rate"
+          value={
+            metrics && metrics.total_calls > 0
+              ? `${Math.round((metrics.transferred_calls / metrics.total_calls) * 100)}%`
+              : "-"
+          }
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-6">
+        <div className="bg-white rounded-lg p-4 shadow-sm border">
+          <h2 className="font-bold mb-3">Recent Calls</h2>
+          <CallList calls={calls} />
+        </div>
+        <div className="bg-white rounded-lg p-4 shadow-sm border">
+          <h2 className="font-bold mb-3">Avg Latency</h2>
+          <LatencyChart
+            avgStt={180}
+            avgLlm={320}
+            avgTts={95}
+          />
+          <p className="text-xs text-slate-400 mt-2 text-center">
+            Placeholder values — will update with real data from turn_metrics
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
